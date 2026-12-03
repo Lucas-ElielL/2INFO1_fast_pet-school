@@ -165,7 +165,7 @@ def atualizar_pet(pet: petEntrada, pet_id: int = Path(gt=0)):
         },
     }
 
-@app.put("/tutores/{tutor.id}")
+@app.put("/tutores/{tutor_id}")
 def atualizar_tutor(tutor: tutorEntrada, tutor_id: int = Path(gt=0)):
     sql_select = "SELECT tutor_id FROM tutores WHERE tutor_id = %s"
     existentes = executar_sql(sql_select, (tutor_id), escrita=False)
