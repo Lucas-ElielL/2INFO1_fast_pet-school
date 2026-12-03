@@ -164,3 +164,69 @@ def atualizar_pet(pet: petEntrada, pet_id: int = Path(gt=0)):
             "parametros": parametros_update,
         },
     }
+
+@app.put("/tutores/{tutor.id}")
+def atualizar_tutor(tutor: tutorEntrada, tutor_id: int = Path(gt=0)):
+    sql_select = "SELECT tutor_id FROM tutores WHERE tutor_id = %s"
+    existentes = executar_sql(sql_select, (tutor_id), escrita=False)
+    
+    if not existentes:
+        raise HTTPException(
+            status_code=404,
+            detail="Tutor não encontrado.",
+        )
+    
+    sql_update = (
+        "UPDATE tutores SET nome = %s, email = %s WHERE tutor_id = %s"
+    )
+    parametros_update = (tutor.nome, tutor.email, tutor_id)
+    
+    executar_sql(sql_update, parametros_update, escrita=True)
+    
+    return {
+        "dados": {
+            "id": tutor_id,
+            "nome": tutor.nome,
+            "email": tutor.email,
+        },
+        "didatica": {
+            "sql": sql_update,
+            "parametros": parametros_update,
+        }
+    }
+    
+@app.delete("/pets/{pet_id}")
+def deletar_pet(pet_id: int = Path(gt=0)):
+    sql_select = "SELECT pet_id FROM pets WHERE pet_id = %s"
+    existentes = executar_sql(sql_select, (pet_id,), escrita=False)
+
+    if not existentes:
+        raise HTTPException(
+            status_code=404,
+            detail="Pet não encontrado.",
+        )
+
+    sql_delete = "DELETE FROM pets WHERE pet_id = %s"
+    parametros_delete = (pet_id,)
+
+    executar_sql(sql_delete, parametros_delete, escrita=True)
+
+    return Response(status_code=204)
+
+@app.delete("/tutores/{tutor_id}")
+def deletar_tutor(tutor_id: int = Path(gt=0)):
+    sql_select = "SELECT tutor_id FROM tutores WHERE tutor_id = %s"
+    existentes = executar_sql(sql_select, (tutor_id,), escrita=False)
+
+    if not existentes:
+        raise HTTPException(
+            status_code=404,
+            detail="Tutor não encontrado.",
+        )
+
+    sql_delete = "DELETE FROM tutores WHERE tutor_id = %s"
+    parametros_delete = (tutor_id,)
+
+    executar_sql(sql_delete, parametros_delete, escrita=True)
+
+    return Response(status_code=204)
